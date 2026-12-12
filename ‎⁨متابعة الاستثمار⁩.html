@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>متابعة الاستثمار</title>
+<meta name="claude:search" content="أداة عربية لمتابعة استثمار مجموعة واتساب: تسجيل دفعات كل عضو أسبوعياً بالتاريخ، وحساب المجموع والنسبة، وتوليد رسالة تحفيزية جاهزة للنسخ أو الإرسال عبر واتساب مع شريط تقدم وميداليات. تشبه دفتر جمعية أو صندوق ادخار جماعي.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f6f2;--card:#fff;--ink:#14261f;--mute:#5d6f67;--line:#d9e2dc;--green:#0f6b4f;--gold:#c8901a;--soft:#e4efe8;--red:#b3402f}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1a15;--card:#162620;--ink:#e8f1ec;--mute:#93a79d;--line:#274035;--green:#3fbf93;--gold:#e5b04a;--soft:#1d3329;--red:#e07a68}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Tahoma,"Noto Naskh Arabic","Geeza Pro",system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 14px calc(60px + env(safe-area-inset-bottom,0px))}
+h1{font-size:1.6rem;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+label{font-size:.8rem;font-weight:600;color:var(--mute);display:block;margin-bottom:3px}
+input{width:100%;font:inherit;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.row{display:grid;grid-template-columns:1.4fr 1fr 70px;gap:8px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 14px;cursor:pointer;width:100%}
+.add{background:var(--soft);color:var(--green)}
+.copy{background:var(--green);color:#fff}
+.wa{background:#25d366;color:#06361a}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:600}
+.acts{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.mh{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.mh input{font-weight:700}
+.x{border:1px solid var(--line);background:none;color:var(--red);border-radius:8px;font-size:1.1rem;cursor:pointer;padding:6px 11px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 6px}
+.tot b{font-size:1.3rem;color:var(--green)}
+.bar{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(270deg,var(--green),var(--gold));transition:width .4s}
+.pay{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:10px;align-items:end}
+.pay .btn{padding:9px 14px;width:auto;background:var(--green);color:#fff}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--mute);font-size:.88rem}
+.h{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line);font-size:.92rem}
+.h button{border:0;background:none;color:var(--red);cursor:pointer;font-size:1rem}
+pre{white-space:pre-wrap;word-break:break-word;font:.95rem/1.6 system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 12px;direction:rtl;text-align:right}
+.toast{font-weight:700;color:var(--green);min-height:1.4em;text-align:center;margin-top:10px}
+.note{color:var(--mute);font-size:.82rem;margin:10px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>متابعة الاستثمار</h1>
+<p class="sub">سجّل دفعات كل عضو كل أسبوع، ثم انسخ التحديث وأرسله في واتساب.</p>
+
+<div class="card">
+  <div class="row">
+    <div><label for="grp">اسم المجموعة</label><input id="grp"></div>
+    <div><label for="goal">الهدف لكل شخص</label><input id="goal" type="number" inputmode="decimal"></div>
+    <div><label for="cur">العملة</label><input id="cur" maxlength="4"></div>
+  </div>
+</div>
+
+<div id="members"></div>
+<button class="btn add" id="addBtn" type="button">إضافة عضو</button>
+
+<div class="card" style="margin-top:14px">
+  <div class="tot"><span>إجمالي المجموعة</span><b id="gt"></b></div>
+  <div class="bar"><i id="gbar" style="width:0"></i></div>
+</div>
+
+<div class="card">
+  <label>رسالة واتساب</label>
+  <pre id="msg"></pre>
+  <div class="acts">
+    <button class="btn copy" id="copyBtn" type="button">نسخ الرسالة</button>
+    <button class="btn wa" id="waBtn" type="button">إرسال عبر واتساب</button>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<div class="card">
+  <label>النسخ الاحتياطي</label>
+  <div class="acts">
+    <button class="btn ghost" id="expBtn" type="button">حفظ نسخة احتياطية</button>
+    <button class="btn ghost" id="impBtn" type="button">استرجاع نسخة</button>
+  </div>
+  <input type="file" id="file" accept=".json" hidden>
+  <p class="note">تُحفظ بياناتك تلقائياً في هذا المتصفح. احفظ نسخة احتياطية بعد كل تحديث أسبوعي حتى لا تضيع البيانات.</p>
+</div>
+</main>
+
+<script>
+var KEY='invtracker-ar-v1';
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+var state={grp:'مجموعتنا الاستثمارية',goal:1000,cur:'$',m:[{n:'العضو 1',p:[]},{n:'العضو 2',p:[]},{n:'العضو 3',p:[]}]};
+try{var s=localStorage.getItem(KEY);if(s){var q=JSON.parse(s);if(q&&q.m)state=q}}catch(e){}
+var $=function(i){return document.getElementById(i)};
+var dl=null;
+try{if(window.claude&&claude.use){claude.use('downloads').then(function(d){dl=d;if(!d)$('expBtn').hidden=true},function(){$('expBtn').hidden=true})}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function tot(m){return m.p.reduce(function(t,x){return t+(+x.a||0)},0)}
+function money(n){var r=Math.round(n*100)/100;return r.toLocaleString('en-US',{maximumFractionDigits:2})+' '+state.cur}
+function bar(p){var f=Math.max(0,Math.min(10,Math.floor(p/10)));return '█'.repeat(f)+'░'.repeat(10-f)}
+function status(p){return p>=100?'✅':p>=75?'🔥':p>=50?'💪':p>=25?'🌱':'⏳'}
+function fdate(d){try{return new Date(d+'T12:00:00').toLocaleDateString('ar',{day:'numeric',month:'short',year:'numeric',numberingSystem:'latn'})}catch(e){return d}}
+function build(){
+  var goal=+state.goal||0;
+  var list=state.m.filter(function(x){return x.n.trim()}).map(function(x){return{n:x.n.trim(),a:tot(x)}});
+  list.sort(function(a,b){return b.a-a.a});
+  var total=list.reduce(function(t,x){return t+x.a},0),gg=goal*list.length,gp=gg?Math.min(100,total/gg*100):0;
+  var d=new Date().toLocaleDateString('ar',{day:'numeric',month:'long',year:'numeric',numberingSystem:'latn'});
+  var med=['🥇','🥈','🥉'],L=[];
+  L.push('📊 *'+state.grp+'*','📅 '+d,'🎯 الهدف لكل شخص: *'+money(goal)+'*','');
+  list.forEach(function(x,i){
+    var p=goal?x.a/goal*100:0;
+    L.push((med[i]||(i+1)+'.')+' *'+x.n+'* — '+money(x.a)+' '+status(p));
+    L.push(bar(p)+' '+Math.round(p)+'%','');
+  });
+  L.push('💰 *إجمالي المجموعة:* '+money(total)+' من '+money(gg));
+  L.push(bar(gp)+' '+Math.round(gp)+'%','');
+  var open=list.filter(function(x){return goal&&x.a<goal}).sort(function(a,b){return b.a-a.a});
+  var done=list.length-open.length;
+  if(list.length&&!open.length)L.push('🎉 الجميع وصل إلى الهدف. بارك الله فيكم!');
+  else if(open.length){
+    if(done)L.push('✅ '+done+' من '+list.length+' وصلوا إلى الهدف.');
+    L.push('🔥 *'+open[0].n+'* يفصله '+money(goal-open[0].a)+' فقط عن الهدف!');
+    L.push('كل مساهمة تُحدث فرقاً. لنُكمل بقوة معاً 🤝');
+  }
+  return L.join('\n');
+}
+function summary(){
+  state.grp=$('grp').value;state.goal=$('goal').value;state.cur=$('cur').value||'$';
+  var goal=+state.goal||0,t=state.m.reduce(function(s,x){return s+tot(x)},0),n=state.m.filter(function(x){return x.n.trim()}).length;
+  $('gt').textContent=money(t);
+  $('gbar').style.width=(goal&&n?Math.min(100,t/(goal*n)*100):0)+'%';
+  $('msg').textContent=build();save();
+}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function draw(){
+  var box=$('members');box.innerHTML='';
+  var goal=+state.goal||0;
+  state.m.forEach(function(m,i){
+    var card=el('div','card'),h=el('div','mh');
+    var nm=el('input');nm.value=m.n;nm.placeholder='الاسم';nm.setAttribute('aria-label','اسم العضو');
+    nm.oninput=function(){m.n=nm.value;summary()};
+    var rm=el('button','x','×');rm.type='button';rm.setAttribute('aria-label','حذف العضو');
+    var armed=false;rm.onclick=function(){if(!armed){armed=true;rm.textContent='تأكيد الحذف؟';setTimeout(function(){armed=false;rm.textContent='×'},3000);return}state.m.splice(i,1);draw();summary()};
+    h.appendChild(nm);h.appendChild(rm);card.appendChild(h);
+    var t=tot(m),p=goal?Math.min(100,t/goal*100):0;
+    var tr=el('div','tot');tr.appendChild(el('span',null,'المجموع'));
+    var tb=el('b',null,money(t)+' ('+Math.round(goal?t/goal*100:0)+'%)');tr.appendChild(tb);card.appendChild(tr);
+    var br=el('div','bar'),bi=el('i');bi.style.width=p+'%';br.appendChild(bi);card.appendChild(br);
+    var pay=el('div','pay'),a1=el('div'),a2=el('div');
+    a1.appendChild(el('label',null,'المبلغ'));var am=el('input');am.type='number';am.inputMode='decimal';am.placeholder='0';a1.appendChild(am);
+    a2.appendChild(el('label',null,'التاريخ'));var dt=el('input');dt.type='date';dt.value=today();a2.appendChild(dt);
+    var ab=el('button','btn','إضافة');ab.type='button';
+    ab.onclick=function(){var v=parseFloat(am.value);if(!v||v<=0||!dt.value){am.focus();return}m.p.push({d:dt.value,a:v});m.p.sort(function(x,y){return x.d<y.d?-1:1});draw();summary()};
+    pay.appendChild(a1);pay.appendChild(a2);pay.appendChild(ab);card.appendChild(pay);
+    var dd=el('details');dd.appendChild(el('summary',null,'سجل الدفعات ('+m.p.length+')'));
+    m.p.slice().reverse().forEach(function(x){
+      var r=el('div','h');r.appendChild(el('span',null,fdate(x.d)+' — '+money(x.a)));
+      var del=el('button',null,'حذف');del.type='button';
+      del.onclick=function(){m.p.splice(m.p.indexOf(x),1);draw();summary()};
+      r.appendChild(del);dd.appendChild(r);
+    });
+    card.appendChild(dd);box.appendChild(card);
+  });
+}
+function toast(t){$('toast').textContent=t;setTimeout(function(){$('toast').textContent=''},2400)}
+$('addBtn').onclick=function(){state.m.push({n:'',p:[]});draw();summary();var q=$('members').querySelectorAll('.mh input');q[q.length-1].focus()};
+$('copyBtn').onclick=function(){
+  var t=$('msg').textContent;
+  function fb(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('تم النسخ. الصقه في واتساب.')}catch(e){toast('اضغط مطولاً على الرسالة لنسخها.')}document.body.removeChild(ta)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('تم النسخ. الصقه في واتساب.')},fb)}else fb();
+};
+$('waBtn').onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent($('msg').textContent),'_blank')};
+$('expBtn').onclick=function(){
+  if(!dl){toast('الحفظ غير متاح هنا. استخدم متصفحاً آخر.');return}
+  dl.save({filename:'investment-backup-'+today()+'.json',data:JSON.stringify(state)}).then(function(){toast('تم حفظ النسخة الاحتياطية.')},function(e){if(!e||e.code!=='declined')toast('تعذّر الحفظ.')});
+};
+$('impBtn').onclick=function(){$('file').click()};
+$('file').onchange=function(e){
+  var f=e.target.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!d.m)throw 0;state=d;$('grp').value=state.grp;$('goal').value=state.goal;$('cur').value=state.cur;draw();summary();toast('تم استرجاع البيانات.')}catch(x){toast('الملف غير صالح.')}};
+  r.readAsText(f);
+};
+['grp','goal','cur'].forEach(function(i){$(i).oninput=function(){summary();draw()}});
+$('grp').value=state.grp;$('goal').value=state.goal;$('cur').value=state.cur;
+draw();summary();
+</script>
+</body>
+</html>
